@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Calculator</title>
+<style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: Arial, sans-serif;
+    }
+
+    .calculator {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .display {
+        width: 240px;
+        height: 60px;
+        background: #222;
+        color: #fff;
+        font-size: 28px;
+        text-align: right;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        word-wrap: break-word;
+    }
+
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+
+    button {
+        width: 60px;
+        height: 60px;
+        font-size: 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #f0f0f0;
+        transition: all 0.2s;
+    }
+
+    button:hover {
+        background: #e0e0e0;
+        transform: scale(1.05);
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    .operator {
+        background-color: #ff9500;
+        color: white;    
+    }
+
+    .operator:hover {
+        background: #e08500;
+    }
+
+    .clear {
+        background: #ff3b30;
+        color: white;
+    }
+
+    .equals {
+        background: #34c759;
+        color: white;
+    }
+
+    .equals:hover {
+        background: #28a745;
+    }
+</style>
+</head>
+<body>
+<div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="setOperation('divide')">/</button>
+        <button class="operator" onclick="setOperation('multiply')">x</button>
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="setOperation('subtract')">-</button>
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="setOperation('add')">+</button>
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="equals" onclick="calculate()" style="grid-row: span 2;">=</button>
+        <button onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+        <button onclick="appendNumber('.')">.</button>
+    </div>
+</div>
+
+<script>
+    let display = document.getElementById('display');
+    let currentOperation = null;
+    let firstNumber = '';
+    let secondNumber = '';
+
+    function appendNumber(number) {
+        if(currentOperation === null) {
+            if(firstNumber === '0' && number !== '.') firstNumber = number;
+            else firstNumber += number;
+            display.textContent = firstNumber;
+        } else {
+            if(secondNumber === '0' && number !== '.') secondNumber = number;
+            else secondNumber += number;
+            display.textContent = secondNumber;
+        }
+    }
+
+    function setOperation(operation) {
+        if(firstNumber === '') return;
+        if(secondNumber !== '') calculate();
+        currentOperation = operation;
+    }
+
+    function clearDisplay() {
+        firstNumber = '';
+        secondNumber = '';
+        currentOperation = null;
+        display.textContent = '0';
+    }
+
+    function deleteLast() {
+        if(currentOperation === null) {
+            firstNumber = firstNumber.slice(0, -1);
+            display.textContent = firstNumber || '0';
+        } else {
+            secondNumber = secondNumber.slice(0, -1);
+            display.textContent = secondNumber || '0';
+        }
+    }
+
+    function calculate() {
+        let result;
+        const a = parseFloat(firstNumber);
+        const b = parseFloat(secondNumber);
+        if(isNaN(a) || isNaN(b)) return;
+
+        switch(currentOperation) {
+            case 'add':
+                result = a + b;
+                break;
+            case 'subtract':
+                result = a - b;
+                break;
+            case 'multiply':
+                result = a * b;
+                break;
+            case 'divide':
+                result = b === 0 ? 'Error' : a / b;
+                break;
+            default:
+                return;
+        }
+
+        display.textContent = result;
+        firstNumber = result.toString();
+        secondNumber = '';
+        currentOperation = null;
+    }
+</script>
+</body>
+</html>
